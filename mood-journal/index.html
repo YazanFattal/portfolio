@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f2ea"><title>Daytone · Mood journal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2ea;color:#26382d;font:16px/1.5 "Segoe UI",sans-serif}header,main{max-width:1060px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #cbcfc2}.brand{font:bold 26px Georgia}.brand span{color:#ad611f}nav{display:flex;gap:4px}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:0;border-radius:10px;padding:8px 12px}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #486b92;outline-offset:2px}nav button[aria-current=true],.save,.day[aria-pressed=true]{color:white;background:#2c503b}h1,h2,h3{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.05em;line-height:1.04;margin:32px 0}h2{font-size:28px;margin:0}h3{margin:18px 0 6px}.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}.card{background:#fffcf6;border:1px solid #d6d7ca;border-radius:18px;padding:24px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;margin-top:18px}.weekday{font-size:12px;color:#626f64}.day{position:relative;min-height:44px;padding:4px}.day i{position:absolute;background:currentColor;width:5px;height:5px;border-radius:50%;bottom:4px;left:calc(50% - 2px)}.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}.face{border:2px solid transparent;padding:12px 1px;font-size:13px;font-weight:600}.face b{display:block;font-size:30px}.face[aria-pressed=true]{border-color:#284432;box-shadow:0 2px 0 #284432}.Happy{background:#e5edb8}.Moderate{background:#f7e3ae}.Sad{background:#d9e8ef}.Angry{background:#f2d1bd}label{display:block;font-weight:600}small,.muted{color:#5d685f;font-weight:normal}input,textarea{border:1px solid #c9cdbf;background:#fffefa;border-radius:8px;padding:8px}textarea{width:100%;margin:7px 0;resize:vertical}.save{width:100%;font-weight:600}.history{margin-top:20px}.entry{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #ddd}.entry time{font-variant-numeric:tabular-nums}.entry span{font-size:24px}.entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.status:empty{display:none}footer{margin:18px 0;font-size:13px;color:#667163}[hidden]{display:none!important}@media(max-width:720px){.layout{grid-template-columns:1fr}header,main{padding:14px}.card{padding:17px}h1{margin:19px 0}.brand{font-size:23px}nav button{padding:7px 9px}}
+</style></head><body><header><div class="brand"><span>◒</span> Daytone</div><nav aria-label="Screens"><button id="journalTab">Journal</button><button id="overviewTab">Overview</button></nav></header><main><h1 id="title">Mood journal</h1><section id="journal"><div class="layout"><section class="card"><div class="row"><h2 id="month"></h2><div><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div></section><form class="card" id="form"><h2>How are you feeling?</h2><div id="selected" class="muted"></div><div id="faces" class="faces" role="group" aria-label="Choose a mood"></div><label class="row">Time <input type="time" required id="time"></label><label for="trigger">Trigger <small>(optional)</small></label><textarea id="trigger" rows="2" maxlength="1000" placeholder="What affected your mood?"></textarea><button class="save">Save check-in</button><p class="status" id="status" role="status"></p></form></div><section class="card history"><h2>Day’s check-ins</h2><div id="daily"></div></section></section><section id="overview" class="card" hidden></section><footer>Entries are saved in this browser on this device.</footer></main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const moods={Happy:'😊',Moderate:'😐',Sad:'😢',Angry:'😠'};
+const key='daytone.journal.v1';
+const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=new Date();
+let day=dateKey(now), month=new Date(now.getFullYear(),now.getMonth(),1), mood='', entries=[];
+const pretty=(date,options)=>date.toLocaleDateString(undefined,options);
+const dayName=key=>pretty(new Date(key+'T12:00:00'),{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const el=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;return node};
+function read(){const data=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(data))throw Error();return data}
+function reload(){try{entries=read()}catch{byId('status').textContent='Saved entries could not be loaded. Check browser storage.'}}
+function drawCalendar(){
+ const grid=byId('calendar');grid.replaceChildren();
+ byId('month').textContent=pretty(month,{month:'long',year:'numeric'});
+ for(const name of ['Mo','Tu','We','Th','Fr','Sa','Su']){const label=el('span',name);label.className='weekday';grid.append(label)}
+ for(let i=0;i<(month.getDay()+6)%7;i++)grid.append(el('span',''));
+ const count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+ for(let i=1;i<=count;i++){const stamp=dateKey(new Date(month.getFullYear(),month.getMonth(),i));const btn=el('button',i);btn.className='day';btn.setAttribute('aria-pressed',String(day===stamp));const logged=entries.some(e=>e.day===stamp);btn.setAttribute('aria-label',dayName(stamp)+(logged?', has check-ins':''));if(logged)btn.append(el('i',''));btn.onclick=()=>{day=stamp;byId('status').textContent='';render()};grid.append(btn)}
+}
+function drawEntries(box,rows){for(const e of rows){const row=el('div','');row.className='entry';const detail=el('div','');detail.append(el('strong',e.mood));if(e.trigger)detail.append(el('p',e.trigger));row.append(el('time',e.time),el('span',moods[e.mood]),detail);box.append(row)}}
+function render(){drawCalendar();byId('selected').textContent=dayName(day);
+ const sorted=entries.slice().reverse().sort((a,b)=>(b.day+b.time).localeCompare(a.day+a.time));
+ const daily=byId('daily');daily.replaceChildren();const rows=sorted.filter(e=>e.day===day);if(!rows.length)daily.append(el('p','No check-ins for this day.'));drawEntries(daily,rows);
+ const overview=byId('overview');overview.replaceChildren();if(!sorted.length)overview.append(el('p','Your saved check-ins will appear here.'));let last='';for(const e of sorted){if(e.day!==last)overview.append(el('h3',dayName(e.day)));drawEntries(overview,[e]);last=e.day}
+}
+function selectMood(value){mood=value;for(const btn of byId('faces').children)btn.setAttribute('aria-pressed',String(btn.dataset.mood===mood))}
+for(const [name,face] of Object.entries(moods)){const btn=el('button','');btn.type='button';btn.className='face '+name;btn.dataset.mood=name;btn.append(el('b',face),name);btn.onclick=()=>selectMood(name);byId('faces').append(btn)}
+function changeMonth(offset){month=new Date(month.getFullYear(),month.getMonth()+offset,1);drawCalendar()}
+byId('prev').onclick=()=>changeMonth(-1);byId('next').onclick=()=>changeMonth(1);
+byId('time').value=pad(now.getHours())+':'+pad(now.getMinutes());
+byId('form').onsubmit=event=>{event.preventDefault();if(!mood){byId('status').textContent='Choose a mood first.';return}try{const updated=read();updated.push({day,time:byId('time').value,mood,trigger:byId('trigger').value.trim()});localStorage.setItem(key,JSON.stringify(updated));entries=updated}catch{byId('status').textContent='Could not save this entry. Check browser storage.';return}byId('trigger').value='';selectMood('');byId('status').textContent='Check-in saved.';render()};
+function screen(overview){byId('journal').hidden=overview;byId('overview').hidden=!overview;byId('title').textContent=overview?'Mood overview':'Mood journal';byId('journalTab').setAttribute('aria-current',String(!overview));byId('overviewTab').setAttribute('aria-current',String(overview))}
+byId('journalTab').onclick=()=>screen(false);byId('overviewTab').onclick=()=>screen(true);
+window.addEventListener('storage',()=>{reload();render()});reload();selectMood('');screen(false);render();
+</script></body></html>
