@@ -363,6 +363,29 @@ const PROJECTS = [
     "details": null
   },
   {
+    "id": "sky-rush",
+    "name": "Sky Rush",
+    "category": "Games",
+    "year": "2026",
+    "icon": "sky-rush.svg",
+    "summary": "Race three rival skydivers over the Azure Isles. Fly through rings, time your Nitro boosts and use Magnet to beat them to the landing pad.",
+    "tags": [
+      "Arcade",
+      "Skydiving",
+      "Racing"
+    ],
+    "links": [
+      [
+        "Play Sky Rush",
+        "https://yazanfattal.github.io/sky-rush/"
+      ]
+    ],
+    "demo": "https://yazanfattal.github.io/sky-rush/",
+    "status": null,
+    "details": null,
+    "arcadeHint": "Race three skydivers to the landing pad."
+  },
+  {
     "id": "sneakfall",
     "name": "Sneakfall",
     "category": "Games",
@@ -382,7 +405,8 @@ const PROJECTS = [
     ],
     "demo": "https://yazanfattal.github.io/sneakfall/",
     "status": null,
-    "details": null
+    "details": null,
+    "arcadeHint": "Sneak past falling hazards."
   },
   {
     "id": "hat-hunt",
@@ -404,7 +428,8 @@ const PROJECTS = [
     ],
     "demo": "https://yazanfattal.github.io/hat-hunt/?v=4",
     "status": null,
-    "details": null
+    "details": null,
+    "arcadeHint": "Hit as many hats as you can in 60 seconds."
   },
   {
     "id": "keystroke",
@@ -426,7 +451,8 @@ const PROJECTS = [
     ],
     "demo": "apps/keystroke/index.html",
     "status": null,
-    "details": null
+    "details": null,
+    "arcadeHint": "Test your typing speed in 30 seconds."
   },
   {
     "id": "doodle3d",

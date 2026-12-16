@@ -17,3 +17,23 @@
 @media(max-width:700px){#workspace{background-position:55% center}.desktop-mark{top:11px;right:14px;font-size:16px}.desktop-mark span{font-size:8px}#shortcuts{inset:39px 5px 4px;max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px 4px}.shortcut{min-height:78px}.shortcut .icon{width:39px;height:39px}.shortcut-label{font-size:10px}.window{border-width:2px;border-top:0}.welcome-body{padding:24px 20px 20px}#start{width:87px;font-size:20px}.tray{min-width:65px;padding:0 7px}.tray-light{display:none}#taskbar{gap:4px}#desktop-toggle{width:24px;padding:0}.task{width:114px}.explorer-items{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));padding:7px}.project-lead>.icon{width:49px;height:49px;font-size:33px}.project h3{font-size:23px}}
 @media(max-width:350px){#shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}.tray{min-width:57px}.journey{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.window{animation:arrive .12s ease-out}@keyframes arrive{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
+.arcade-folder .explorer-toolbar{padding:6px 10px;color:#354b6e}
+.arcade-folder .explorer-toolbar .xp-button{min-height:31px;padding:4px 8px}
+.arcade-folder .explorer-toolbar>span{font-size:20px;color:#6b7b92}
+.arcade-list{list-style:none;padding:4px 12px;margin:0}
+.arcade-list li{display:flex;align-items:center;gap:8px;padding:6px 2px}
+.arcade-list li+li{border-top:1px solid #e1e9f4}
+.arcade-list .explorer-item{flex:1;min-width:0;gap:12px;padding:7px;line-height:1.35}
+.arcade-list .explorer-item b{font-size:14px;color:#143e82;margin-bottom:2px}
+.arcade-list .explorer-item:hover b{text-decoration:underline}
+.arcade-list .explorer-item small{display:block;font-size:12px}
+.arcade-list .icon{width:42px;height:42px;font-size:28px}
+.arcade-list .primary{min-width:74px;min-height:38px}
+.arcade-list .primary:before{content:"";border:5px solid transparent;border-left:8px solid #217338;border-right:0}
+.arcade-list .primary:hover{background:linear-gradient(#f6fbff,#aed5fd);border-color:#295aaa}
+@media(max-width:480px){
+  .arcade-list{padding:2px 6px}
+  .arcade-list .explorer-item{padding:5px 2px;gap:8px}
+  .arcade-list .icon{width:35px;height:35px;font-size:23px}
+  .arcade-list .primary{min-width:60px;min-height:42px;padding:6px 8px}
+}

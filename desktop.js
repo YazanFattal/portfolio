@@ -2,14 +2,29 @@
 
 const systemIcons = {
   folder: '<path d="M3 12a3 3 0 0 1 3-3h12l5 5h18a3 3 0 0 1 3 3v22H3z" fill="#dc8d21" stroke="#9c6011"/><path d="M4 19h41l-5 20H4z" fill="#ffc957" stroke="#a9731f"/><path d="M5 20h39M6 25h34" stroke="#fff0a8" stroke-width="2"/><path d="M7 13h10l4 4H7z" fill="#ffe181"/>',
+  arcade: `<path d="M2 12a3 3 0 0 1 3-3h12l5 5h19v26H2z" fill="#df9429" stroke="#97591b"/>
+    <path d="M3 19h42l-5 21H3z" fill="#ffcd5b" stroke="#a36a18"/><path d="M4 20h39M5 24h35" stroke="#fff1a7" stroke-width="2"/>
+    <g stroke="#14234c" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M13 3h26l5 4v7l-3 2v10l4 4v5l-3 2v7l-4 2H13V35l-3-3 4-6V14l-2-2z" fill="#294998"/>
+      <path d="M12 3h26v10H12z" fill="#ed475d"/><path d="M14 13h22l2 14H13z" fill="#396bd3"/>
+      <rect x="16" y="14" width="18" height="12" rx="2" fill="#101c47"/>
+      <path d="M13 27h25l3 6H10z" fill="#86c8ff"/><path d="M10 33h31v3H10zm3 3h25v10H13z" fill="#23499d"/>
+      <path d="M19 30v-5" stroke-width="2"/><circle cx="19" cy="25" r="2.5" fill="#fa4e5e"/>
+    </g>
+    <path d="M16 8h3m12 0h3" stroke="#ffdda0" stroke-width="2"/><path d="m25 4 1.3 2.5 2.7.4-2 2 .5 2.6L25 10l-2.5 1.5L23 9l-2-2 2.7-.5z" fill="#fff49c"/>
+    <path fill="#65efce" fill-rule="evenodd" d="M22 16h2v2h3v-2h2v2h2v2h1v3h-2v-2h-1v2h-7v-2h-1v2h-2v-3h1v-2h2zm1 3v2h2v-2zm4 0v2h2v-2z"/>
+    <circle cx="30" cy="30.5" r="1.8" fill="#fa354b"/><circle cx="35" cy="29.5" r="1.8" fill="#ffda40"/>
+    <rect x="21" y="37" width="9" height="7" rx="1" fill="#13244c"/><path d="M25.5 39v3" stroke="#ffd164" stroke-width="2"/>`,
   computer: '<path d="M4 7h35v27H4z" fill="#dce5ee" stroke="#3f618d" stroke-width="2" stroke-linejoin="round"/><path d="M8 11h27v19H8z" fill="#2356a1" stroke="#34507b"/><path d="M10 12h24v10L10 29z" fill="#73c5fa"/><path d="M20 34h7v6h10v4H9v-4h11z" fill="#a2b8ce" stroke="#54769a" stroke-linejoin="round"/><circle cx="35.5" cy="31.5" r="1" fill="#85d861"/>',
   person: '<rect x="5" y="4" width="38" height="40" rx="7" fill="#c9e3ff" stroke="#436eab" stroke-width="2"/><circle cx="24" cy="17" r="7" fill="#f8bd8b" stroke="#a66b44"/><path d="M12 38v-3a12 12 0 1 1 24 0v3z" fill="#437ecb" stroke="#27538e"/><path d="M9 9h10" stroke="#fff" stroke-width="2"/>',
   mail: '<rect x="3" y="10" width="42" height="29" rx="4" fill="#e6eff9" stroke="#406897" stroke-width="2"/><path d="m4 35 14-13m26 13L31 22" stroke="#7195c0" stroke-width="2"/><path d="m4 14 18 14c1 1 3 1 4 0l18-14" fill="#c7def8" stroke="#416da4" stroke-width="2"/><path d="M7 12h33" stroke="#fff" stroke-width="2"/>',
   web: '<circle cx="24" cy="24" r="19" fill="#4aade8" stroke="#204f94" stroke-width="2"/><ellipse cx="24" cy="24" rx="9" ry="18" fill="none" stroke="#d8f4ff" stroke-width="2"/><path d="M6 24h36M10 15h28m-28 18h28" stroke="#d8f4ff" stroke-width="2"/>'
 };
+const arcadeGames = PROJECTS.filter(p=>p.tags.includes('Arcade'));
 const sys = {
   welcome:{name:'Welcome',icon:'computer',note:'Portfolio desktop'},
   projects:{name:'My Projects',icon:'folder',note:PROJECTS.length+' projects'},
+  'arcade-games':{name:'Arcade Games',icon:'arcade',note:arcadeGames.length+' games'},
   about:{name:'About Me',icon:'person',note:'About Yazan Fattal'},
   contact:{name:'Contact',icon:'mail',note:'Eindhoven, Netherlands'}
 };
@@ -69,6 +84,24 @@ function renderWelcome(){
   const note=h('div','welcome-note');note.append(h('b',null,'i'),document.createTextNode('Click or tap any shortcut to open it.'));
   panel.append(kicker,title,desc,actions,note);return panel;
 }
+function explorerItem(id,meta,subtitle){
+  const item=h('button','explorer-item');item.type='button';item.dataset.open=id;
+  const text=h('span');text.append(h('b',null,meta.name),h('small',null,subtitle));
+  item.append(icon(meta.icon),text);return item;
+}
+function renderArcade(){
+  const folder=h('div','arcade-folder'), path=h('div','explorer-toolbar');
+  path.append(openButton('My Projects','projects',false,'folder'),h('span',null,'›'),h('b',null,'Arcade Games'));
+  const list=h('ul','arcade-list');
+  for(const game of arcadeGames){
+    const row=h('li'), info=explorerItem(game.id,game,game.arcadeHint||game.summary);
+    info.setAttribute('aria-label',game.name+' details');
+    const play=openButton('Play','demo:'+game.id,true);
+    play.setAttribute('aria-label','Play '+game.name);
+    row.append(info,play);list.append(row);
+  }
+  folder.append(path,list);return folder;
+}
 function renderExplorer(status) {
   const explorer=h('div','explorer'), bar=h('div','explorer-toolbar'), label=h('label',null,'Search');
   const search=h('input');search.type='search';search.placeholder='Find a project';label.append(search);
@@ -77,12 +110,17 @@ function renderExplorer(status) {
   let filter='All';
   function update(){
     const query=search.value.trim().toLowerCase();
-    const found=PROJECTS.filter(p=>(filter==='All'||p.category===filter)&&[p.name,p.summary,...p.tags].join(' ').toLowerCase().includes(query));
+    const found=PROJECTS.filter(p=>(filter==='All'||p.category===filter)&&[p.name,p.summary,...p.tags,arcadeGames.includes(p)?'Arcade Games':''].join(' ').toLowerCase().includes(query));
     list.replaceChildren();
+    // Group arcade titles when browsing, but return individual games in searches.
+    const groupArcade=!query || query==='arcade games';
+    if(groupArcade && found.some(p=>arcadeGames.includes(p))){
+      const folder=sys['arcade-games'];
+      list.append(explorerItem('arcade-games',folder,folder.note));
+    }
     for(const p of found){
-      const item=h('button','explorer-item');item.type='button';item.dataset.open=p.id;
-      const text=h('span');text.append(h('b',null,p.name),h('small',null,p.category+(p.year?' · '+p.year:'')));
-      item.append(icon(p.icon),text);list.append(item);
+      if(groupArcade && arcadeGames.includes(p))continue;
+      list.append(explorerItem(p.id,p,p.category+(p.year?' · '+p.year:'')));
     }
     if(!found.length) list.append(h('p','empty','No projects match your search.'));
     status.textContent=found.length+' of '+PROJECTS.length+' projects';
@@ -118,7 +156,7 @@ function renderProject(p) {
 function renderDemo(p) {
   const body=h('div','demo-body'),toolbar=h('div','demo-toolbar');
   const a=link('Open in a new tab ↗',p.demo);toolbar.append(a);
-  const frame=h('iframe','demo-frame');frame.title=p.name+' interactive demo';frame.src=p.demo;frame.referrerPolicy='strict-origin-when-cross-origin';
+  const frame=h('iframe','demo-frame');frame.title=p.name+' interactive demo';frame.allowFullscreen=true;frame.src=p.demo;frame.referrerPolicy='strict-origin-when-cross-origin';
   body.append(toolbar,frame);return body;
 }
 function renderAbout(){
@@ -146,7 +184,7 @@ function renderContact(){
 function sizeAndPlace(s, reset=false){
   const w=workspace.clientWidth, hh=workspace.clientHeight, mobile=isMobile(), isDemo=s.id.startsWith('demo:');
   if(!w||!hh)return;
-  const width=Math.min(w-(mobile?14:26),s.id==='welcome'?560:isDemo?900:s.id==='projects'?710:625);
+  const width=Math.min(w-(mobile?14:26),s.id==='welcome'?560:isDemo?900:s.id==='projects'?710:s.id==='arcade-games'?520:625);
   const proposedHeight=isDemo?Math.min(690,hh-28):s.id==='projects'?Math.min(510,hh-28):0;
   s.panel.style.width=width+'px';
   s.panel.style.height=proposedHeight?Math.max(120,proposedHeight)+'px':'';
@@ -236,6 +274,7 @@ function openWindow(id,from=null,focus=true){
   let content;
   if(id==='welcome')content=renderWelcome();
   else if(id==='projects')content=renderExplorer(status);
+  else if(id==='arcade-games')content=renderArcade();
   else if(id==='about')content=renderAbout();
   else if(id==='contact')content=renderContact();
   else content=isDemo?renderDemo(p):renderProject(p);
@@ -270,8 +309,8 @@ function tick(){
   clock.dateTime=now.toISOString();clock.textContent=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   clock.title=now.toLocaleDateString([],{dateStyle:'full'});
 }
-for(const id of ['projects','about','contact'])el('shortcuts').append(shortcut(id,sys[id]));
-for(const p of PROJECTS)el('shortcuts').append(shortcut(p.id,p));
+for(const id of ['projects','arcade-games','about','contact'])el('shortcuts').append(shortcut(id,sys[id]));
+for(const p of PROJECTS)if(!arcadeGames.includes(p))el('shortcuts').append(shortcut(p.id,p));
 for(const node of document.querySelectorAll('[data-icon]'))node.replaceWith(icon(node.dataset.icon));
 
 document.addEventListener('click',e=>{
@@ -286,7 +325,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMe
 window.addEventListener('resize',()=>{for(const s of states.values())if(!s.panel.hidden)sizeAndPlace(s);});
 function openHash(){
   const id=location.hash.slice(1);
-  const mapped={work:'projects',journey:'about',connect:'contact'}[id]||id;
+  const mapped={work:'projects',arcade:'arcade-games',journey:'about',connect:'contact'}[id]||id;
   if(Object.hasOwn(sys,mapped)||all.has(mapped)){openWindow(mapped,null,false);return true;}
   return false;
 }
