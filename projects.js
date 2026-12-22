@@ -1,5 +1,24 @@
 const PROJECTS = [
   {
+    "id": "yazfolio",
+    "name": "Yazfolio",
+    "category": "Design",
+    "icon": "yazfolio.jpg",
+    "summary": "An exhibition of interactive worlds bringing together code, design, and imagination.",
+    "tags": [
+      "Portfolio",
+      "Web Design",
+      "Interactive Worlds"
+    ],
+    "links": [
+      [
+        "Explore Yazfolio",
+        "https://yazanfattal.github.io/Yazfolio/"
+      ]
+    ],
+    "demo": "https://yazanfattal.github.io/Yazfolio/"
+  },
+  {
     "id": "crow-studio",
     "name": "Crow Studio",
     "category": "Games",
